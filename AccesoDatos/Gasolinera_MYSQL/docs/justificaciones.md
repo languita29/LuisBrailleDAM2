@@ -72,6 +72,36 @@ Estado: bloque 1 (estaciones, ficha de facturación, combustibles y surtidores).
 
 - **Motivo:** una tabla solo puede apuntar a otra que ya existe. Por eso en `01_esquema.sql` van primero `estacion` y `tipo_combustible`, y después `configuracion_facturacion` y `surtidor`.
 
+## 11. Tipos de columna
+
+- **Enunciado:** pide explicar "columnas, tipos, claves, campos obligatorios u opcionales, valores predeterminados y restricciones". No fija ningún tipo ni longitud en el bloque 1.
+- **Decisión:** textos como `VARCHAR` con estas longitudes: `codigo` 20, `nombre_comercial` 100, `direccion` 200, `telefono` 20, `tipo_combustible.nombre` 50, `codigo_configuracion` 20, `serie_tickets` 20, `texto_pie` 255, `codigo_equipo` 20. Fechas como `DATE`. `siguiente_numero` como `INT UNSIGNED` y `numero_visible` como `SMALLINT UNSIGNED`.
+- **Motivo:** las longitudes son medidas razonables mías; lo que da problemas es quedarse corto, y un `VARCHAR` más largo no ocupa más espacio. `serie_tickets` se subió de 10 a 20 para que una serie larga no se corte. Los números van sin signo porque no existe un ticket -5 ni un surtidor -2.
+
+## 12. El teléfono se guarda como texto
+
+- **Decisión:** `telefono` como `VARCHAR`, no como número.
+- **Motivo:** un número perdería el `+` y los espacios del prefijo, y un `INT` no llega a guardar un teléfono con prefijo (por ejemplo 34600123456). Además es un dato con el que no se hacen operaciones. En la tabla se ve más limpio y el prefijo se reconoce como prefijo.
+
+## 13. Borrados y cambios de id: RESTRICT
+
+- **Enunciado:** "Indicad las referencias entre tablas y qué debe suceder cuando se intenta modificar o eliminar información relacionada." No dice qué hacer con las estaciones. Sí insiste en conservar el rastro: "Los productos retirados deben seguir siendo identificables en las operaciones antiguas", "Los cambios de adscripción no alteran la estación que consta en sus ventas anteriores" y "Venta y devoluciones permiten reconstruir lo sucedido".
+- **Alternativas:** `CASCADE` (borrar en cadena) y `SET NULL` (dejar datos sin madre).
+- **Decisión:** `ON DELETE RESTRICT` y `ON UPDATE RESTRICT` en las tres claves foráneas del bloque 1 (ficha → estación, surtidor → estación, surtidor → tipo de combustible).
+- **Motivo:** `SET NULL` queda descartada porque las columnas son obligatorias y el enunciado no admite surtidores sin destino ni fichas sueltas. `CASCADE` es peligrosa: al borrar una estación arrastraría todo lo que depende de ella, y más adelante eso incluirá sus ventas. Con `RESTRICT`, MySQL obliga a hacerlo con intención. **Esta decisión es una deducción por analogía:** las frases del enunciado hablan de productos, ventas y personal, no de estaciones.
+- **Efecto:** se puede mover un surtidor a otra estación (cambiar su `estacion_id`), pero no cambiar el `id` de una estación.
+
+## 14. `siguiente_numero` empieza en 1
+
+- **Enunciado:** habla del "siguiente número que debe utilizar", sin indicar con cuál empieza.
+- **Decisión:** valor predeterminado 1.
+- **Motivo:** es lo que se espera de un ticket: el primero es el número 1. Con 0 funcionaría igual, pero un "ticket 0" parece un ticket que no existe.
+
+## 15. Nombre de la base de datos
+
+- **Decisión:** `gasolinera`.
+- **Motivo:** el enunciado no fija nombre. Se elige uno sencillo para no confundirse. Debe coincidir en los scripts y en la conexión JDBC.
+
 ---
 
 ## Reglas pendientes (que la base de datos no garantiza sola)
@@ -81,8 +111,6 @@ Estado: bloque 1 (estaciones, ficha de facturación, combustibles y surtidores).
 | "No admite estaciones sin su ficha" | Pendiente (fase 2) | Alta de estación y ficha dentro de una misma transacción: o se guardan las dos o ninguna. No se usan referencias circulares imposibles de cargar. |
 | "Cada estación tiene al menos un surtidor" y "No se permite retirar su último surtidor" | Pendiente (fase 2) | Control adicional al dar de alta una estación y al borrar un surtidor (trigger o lógica de la aplicación), por decidir. |
 
-## Decisiones técnicas todavía provisionales
+## Para más adelante
 
-- Tipos de columna (longitudes de texto, tipo del teléfono...): se fijarán al cerrar el diccionario de datos.
-- Comportamiento de las claves foráneas al borrar o modificar (ahora `RESTRICT`).
-- Valor inicial de `siguiente_numero` (el enunciado no lo indica).
+- Longitud de la referencia de ticket completa (serie + guion + número) cuando se diseñe la tabla de ventas: la referencia debe ser única en toda la empresa.

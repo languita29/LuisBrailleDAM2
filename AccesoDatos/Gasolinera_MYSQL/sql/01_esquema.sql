@@ -22,11 +22,15 @@
 --    autoincremental").
 --  * Las referencias de negocio (codigo, codigo_equipo...) se mantienen
 --    únicas con UNIQUE, pero no son clave primaria.
---  * PROVISIONAL: los TIPOS de columna (VARCHAR, INT...) y el
---    comportamiento ON DELETE / ON UPDATE de las claves foráneas todavía
---    no se han decidido; están puestos de forma provisional.
---  * PROVISIONAL: el nombre de la base de datos se debe confirmar con el
---    que se use en clase.
+--  * Tipos de columna decididos: textos VARCHAR (teléfono también, para
+--    conservar prefijo y espacios), fechas DATE, números enteros sin
+--    signo (no hay tickets ni surtidores con número negativo).
+--  * Claves foráneas con ON DELETE RESTRICT y ON UPDATE RESTRICT: MySQL
+--    rechaza borrar o cambiar el id de algo que tiene datos relacionados,
+--    para conservar el rastro de lo ocurrido.
+--  * Nombre de la base de datos: gasolinera (si choca con otra, se
+--    cambia solo en las dos primeras sentencias de este script y en la
+--    conexión JDBC).
 --  * Las tablas se crean en orden: primero las que no apuntan a ninguna
 --    otra, después las que apuntan a ellas.
 -- =====================================================================
@@ -88,8 +92,8 @@ CREATE TABLE tipo_combustible (
 CREATE TABLE configuracion_facturacion (
   id                   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   codigo_configuracion VARCHAR(20)  NOT NULL,
-  serie_tickets        VARCHAR(10)  NOT NULL,
-  siguiente_numero     INT UNSIGNED NOT NULL,
+  serie_tickets        VARCHAR(20)  NOT NULL,
+  siguiente_numero     INT UNSIGNED NOT NULL DEFAULT 1,
   texto_pie            VARCHAR(255) NULL,
   estacion_id          INT UNSIGNED NOT NULL,
   PRIMARY KEY (id),

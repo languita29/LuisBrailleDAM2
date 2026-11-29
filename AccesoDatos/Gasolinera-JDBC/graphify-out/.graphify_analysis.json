@@ -1,0 +1,247 @@
+{
+  "communities": {
+    "0": [
+      "src_gestionficherosjson_gestionficherosjson_pagosajson",
+      "src_gestionpagos_gestionpagos",
+      "src_gestionpagos_gestionpagos_consultanombrecliente",
+      "src_gestionpagos_gestionpagos_decimalcorrecto",
+      "src_gestionpagos_gestionpagos_listarpagos",
+      "src_gestionpagos_gestionpagos_pago",
+      "src_gestionpagos_gestionpagos_ultimoidpagos",
+      "src_pagosrepostaje_java_override",
+      "src_pagosrepostaje_pagosrepostaje",
+      "src_pagosrepostaje_pagosrepostaje_compareto",
+      "src_pagosrepostaje_pagosrepostaje_getcombustible",
+      "src_pagosrepostaje_pagosrepostaje_getfecha",
+      "src_pagosrepostaje_pagosrepostaje_getid",
+      "src_pagosrepostaje_pagosrepostaje_getidcliente",
+      "src_pagosrepostaje_pagosrepostaje_getimporte",
+      "src_pagosrepostaje_pagosrepostaje_getlitros",
+      "src_pagosrepostaje_pagosrepostaje_pagosrepostaje",
+      "src_pagosrepostaje_pagosrepostaje_setcombustible",
+      "src_pagosrepostaje_pagosrepostaje_setfecha",
+      "src_pagosrepostaje_pagosrepostaje_setid",
+      "src_pagosrepostaje_pagosrepostaje_setimporte",
+      "src_pagosrepostaje_pagosrepostaje_setlitros"
+    ],
+    "1": [
+      "src_clientes",
+      "src_clientes_clientes",
+      "src_clientes_clientes_clientes",
+      "src_clientes_clientes_compareto",
+      "src_clientes_clientes_getid",
+      "src_clientes_clientes_getmatricula",
+      "src_clientes_clientes_getnombre",
+      "src_clientes_clientes_gettelefono",
+      "src_clientes_clientes_setid",
+      "src_clientes_clientes_setmatricula",
+      "src_clientes_clientes_setnombre",
+      "src_clientes_clientes_settelefono",
+      "src_clientes_clientes_tostring",
+      "src_clientes_java_override",
+      "src_gestionficherosjson_gestionficherosjson_clienteajson"
+    ],
+    "2": [
+      "src_gestionficherosjson_gestionficherosjson",
+      "src_gestionficherosjson_gestionficherosjson_escribircliente",
+      "src_gestionficherosjson_gestionficherosjson_escribirclientes",
+      "src_gestionficherosjson_gestionficherosjson_escribirpago",
+      "src_gestionficherosjson_gestionficherosjson_escribirpagos",
+      "src_gestionficherosjson_gestionficherosjson_gestionficherosjson",
+      "src_gestionficherosjson_gestionficherosjson_leerclientes",
+      "src_gestionficherosjson_gestionficherosjson_leerpagos",
+      "src_gestionficherosjson_gestionficherosjson_limpiar",
+      "src_gestionficherosjson_java_override",
+      "src_migrarcsvtojson_migrarcsvtojson",
+      "src_migrarcsvtojson_migrarcsvtojson_migrar",
+      "src_migrarcsvtojson_migrarcsvtojson_migrarcsvtojson"
+    ],
+    "3": [
+      "src_gestionclientes_gestionclientes",
+      "src_gestionclientes_gestionclientes_altacliente",
+      "src_gestionclientes_gestionclientes_buscclientes",
+      "src_gestionclientes_gestionclientes_listarclientes",
+      "src_gestionclientes_gestionclientes_ultimoid",
+      "src_main",
+      "src_main_main",
+      "src_main_main_main",
+      "src_menu_menu",
+      "src_menu_menu_elegiropcion",
+      "src_menu_menu_mostrainfo"
+    ],
+    "4": [
+      "date",
+      "datetimeexception",
+      "datetimeformatter",
+      "ioexception",
+      "localdate",
+      "src_gestionpagos",
+      "src_menu",
+      "src_pagosrepostaje",
+      "swinginteroputils",
+      "util"
+    ],
+    "5": [
+      "files",
+      "path",
+      "rulebasedcollator",
+      "sql",
+      "sqloutput",
+      "src_creaciontablas",
+      "src_creaciontablas_creaciontablas",
+      "src_creaciontablas_creaciontablas_main",
+      "src_migrarcsvtojson"
+    ],
+    "6": [
+      "src_gestionficheroscsv_gestionficheroscsv",
+      "src_gestionficheroscsv_gestionficheroscsv_escribircliente",
+      "src_gestionficheroscsv_gestionficheroscsv_escribirclientes",
+      "src_gestionficheroscsv_gestionficheroscsv_escribirpago",
+      "src_gestionficheroscsv_gestionficheroscsv_escribirpagos",
+      "src_gestionficheroscsv_gestionficheroscsv_gestionficheroscsv",
+      "src_gestionficheroscsv_gestionficheroscsv_leerclientes",
+      "src_gestionficheroscsv_gestionficheroscsv_leerpagos",
+      "src_gestionficheroscsv_java_override"
+    ],
+    "7": [
+      "src_interfazficheros",
+      "src_interfazficheros_interfazficheros",
+      "src_interfazficheros_interfazficheros_escribircliente",
+      "src_interfazficheros_interfazficheros_escribirclientes",
+      "src_interfazficheros_interfazficheros_escribirpago",
+      "src_interfazficheros_interfazficheros_escribirpagos",
+      "src_interfazficheros_interfazficheros_leerclientes",
+      "src_interfazficheros_interfazficheros_leerpagos"
+    ],
+    "8": [
+      "bufferedreader",
+      "bufferedwriter",
+      "file",
+      "src_gestionficheroscsv",
+      "src_gestionficherosjson",
+      "standardcharsets",
+      "standardopenoption"
+    ],
+    "9": [
+      "connection",
+      "drivermanager",
+      "sqlexception",
+      "src_primeraconexionsqlite",
+      "src_primeraconexionsqlite_primeraconexionsqlite",
+      "src_primeraconexionsqlite_primeraconexionsqlite_main",
+      "statement"
+    ],
+    "10": [
+      "collections",
+      "linkedlist",
+      "scanner",
+      "src_gestionclientes"
+    ]
+  },
+  "cohesion": {
+    "0": 0.15151515151515152,
+    "1": 0.23809523809523808,
+    "2": 0.3333333333333333,
+    "3": 0.2727272727272727,
+    "4": 0.24444444444444444,
+    "5": 0.25,
+    "6": 0.4722222222222222,
+    "7": 0.25,
+    "8": 0.42857142857142855,
+    "9": 0.2857142857142857,
+    "10": 0.5
+  },
+  "gods": [
+    {
+      "id": "src_clientes_clientes",
+      "label": "Clientes",
+      "degree": 29
+    },
+    {
+      "id": "src_pagosrepostaje_pagosrepostaje",
+      "label": "PagosRepostaje",
+      "degree": 27
+    },
+    {
+      "id": "src_gestionficherosjson_gestionficherosjson",
+      "label": "GestionFicherosJSON",
+      "degree": 12
+    },
+    {
+      "id": "src_gestionficheroscsv_gestionficheroscsv",
+      "label": "GestionFicherosCSV",
+      "degree": 9
+    },
+    {
+      "id": "src_interfazficheros_interfazficheros",
+      "label": "InterfazFicheros",
+      "degree": 9
+    },
+    {
+      "id": "src_gestionpagos_gestionpagos",
+      "label": "GestionPagos",
+      "degree": 6
+    },
+    {
+      "id": "src_gestionclientes_gestionclientes",
+      "label": "GestionClientes",
+      "degree": 5
+    },
+    {
+      "id": "src_migrarcsvtojson_migrarcsvtojson",
+      "label": "MigrarCSVToJson",
+      "degree": 3
+    },
+    {
+      "id": "src_menu_menu",
+      "label": "Menu",
+      "degree": 3
+    },
+    {
+      "id": "src_main_main",
+      "label": "Main",
+      "degree": 2
+    }
+  ],
+  "surprises": [
+    {
+      "source": "GestionFicherosJSON",
+      "target": "InterfazFicheros",
+      "source_files": [
+        "src/GestionFicherosJSON.java",
+        "src/InterfazFicheros.java"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "implements",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "GestionFicherosCSV",
+      "target": "InterfazFicheros",
+      "source_files": [
+        "src/GestionFicherosCSV.java",
+        "src/InterfazFicheros.java"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "implements",
+      "why": "bridges separate communities"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `Clientes` connect `Community 1` to `Community 0`, `Community 2`, `Community 3`, `Community 6`, `Community 7`?",
+      "why": "High betweenness centrality (0.263) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `PagosRepostaje` connect `Community 0` to `Community 2`, `Community 4`, `Community 6`, `Community 7`?",
+      "why": "High betweenness centrality (0.261) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `GestionFicherosJSON` connect `Community 2` to `Community 8`, `Community 1`, `Community 0`, `Community 7`?",
+      "why": "High betweenness centrality (0.203) - this node is a cross-community bridge."
+    }
+  ]
+}
