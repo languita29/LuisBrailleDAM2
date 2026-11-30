@@ -16,7 +16,8 @@ public class interfaz extends javax.swing.JFrame {
     private int xMouse, yMouse;
     public interfaz() {
         initComponents();
-        this.getContentPane().setBackground(Color.black);
+        botonIniciarsesion.setEnabled(false);
+        
         
     }
 
@@ -30,17 +31,63 @@ public class interfaz extends javax.swing.JFrame {
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        jPanel1 = new javax.swing.JPanel();
+        dialogo = new javax.swing.JDialog();
+        labelDatosLogin = new javax.swing.JLabel();
+        labelUsuario = new javax.swing.JLabel();
+        LabelContrasñea = new javax.swing.JLabel();
+        botonIniciarsesion1 = new javax.swing.JButton();
+        panelX = new javax.swing.JPanel();
         labelSalir = new javax.swing.JLabel();
-        jPanel2 = new javax.swing.JPanel();
-        panelimagen = new javax.swing.JPanel();
+        panelFormulario = new javax.swing.JPanel();
         panelIniciosesion = new javax.swing.JLabel();
         panelUsuario = new javax.swing.JLabel();
         panelAñadirnombreUsuario = new javax.swing.JTextField();
         panelInfoContraseña = new javax.swing.JLabel();
         panelContraseña = new javax.swing.JPasswordField();
         botonIniciarsesion = new javax.swing.JButton();
-        jPanel3 = new javax.swing.JPanel();
+        fotomandoVideojuego = new Fotos("solo_logo_GP.png");
+        panelFotoTitulo = new Fotos("imagen_lateral_original.png");
+        panelIniciosesion1 = new javax.swing.JLabel();
+        panelIniciosesion2 = new javax.swing.JLabel();
+
+        dialogo.setSize(new java.awt.Dimension(400, 300));
+        dialogo.getContentPane().setLayout(new java.awt.GridBagLayout());
+
+        labelDatosLogin.setText("Datos del Login:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(10, 20, 0, 0);
+        dialogo.getContentPane().add(labelDatosLogin, gridBagConstraints);
+
+        labelUsuario.setText("Usuario:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(10, 20, 0, 0);
+        dialogo.getContentPane().add(labelUsuario, gridBagConstraints);
+
+        LabelContrasñea.setText("Password:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(10, 20, 0, 0);
+        dialogo.getContentPane().add(LabelContrasñea, gridBagConstraints);
+
+        botonIniciarsesion1.setBackground(new java.awt.Color(153, 153, 153));
+        botonIniciarsesion1.setFont(new java.awt.Font("Roboto", 0, 12)); // NOI18N
+        botonIniciarsesion1.setForeground(new java.awt.Color(255, 255, 255));
+        botonIniciarsesion1.setText("Aceptar");
+        botonIniciarsesion1.addActionListener(this::botonIniciarsesion1ActionPerformed);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(108, 23, 17, 20);
+        dialogo.getContentPane().add(botonIniciarsesion1, gridBagConstraints);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
@@ -58,8 +105,8 @@ public class interfaz extends javax.swing.JFrame {
             }
         });
 
-        jPanel1.setBackground(new java.awt.Color(0, 0, 0));
-        jPanel1.setLayout(new javax.swing.BoxLayout(jPanel1, javax.swing.BoxLayout.LINE_AXIS));
+        panelX.setBackground(new java.awt.Color(0, 0, 0));
+        panelX.setLayout(new javax.swing.BoxLayout(panelX, javax.swing.BoxLayout.LINE_AXIS));
 
         labelSalir.setFont(new java.awt.Font("Roboto", 1, 30)); // NOI18N
         labelSalir.setForeground(new java.awt.Color(255, 51, 10));
@@ -79,42 +126,25 @@ public class interfaz extends javax.swing.JFrame {
                 labelSalirMouseExited(evt);
             }
         });
-        jPanel1.add(labelSalir);
+        panelX.add(labelSalir);
 
-        getContentPane().add(jPanel1, java.awt.BorderLayout.PAGE_START);
+        getContentPane().add(panelX, java.awt.BorderLayout.PAGE_START);
 
-        jPanel2.setBackground(new java.awt.Color(0, 0, 0));
-        jPanel2.setLayout(new java.awt.GridBagLayout());
+        panelFormulario.setBackground(new java.awt.Color(0, 0, 0));
+        panelFormulario.setPreferredSize(new java.awt.Dimension(500, 294));
+        panelFormulario.setSize(new java.awt.Dimension(500, 0));
+        panelFormulario.setLayout(new java.awt.GridBagLayout());
 
-        javax.swing.GroupLayout panelimagenLayout = new javax.swing.GroupLayout(panelimagen);
-        panelimagen.setLayout(panelimagenLayout);
-        panelimagenLayout.setHorizontalGroup(
-            panelimagenLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 100, Short.MAX_VALUE)
-        );
-        panelimagenLayout.setVerticalGroup(
-            panelimagenLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 100, Short.MAX_VALUE)
-        );
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.ipadx = 100;
-        gridBagConstraints.ipady = 100;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(12, 5, 0, 0);
-        jPanel2.add(panelimagen, gridBagConstraints);
-
-        panelIniciosesion.setFont(new java.awt.Font("Roboto", 1, 12)); // NOI18N
+        panelIniciosesion.setFont(new java.awt.Font("Roboto", 1, 20)); // NOI18N
         panelIniciosesion.setForeground(new java.awt.Color(255, 51, 102));
         panelIniciosesion.setText("INICIAR SESION");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 0);
-        jPanel2.add(panelIniciosesion, gridBagConstraints);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(12, 50, 20, 50);
+        panelFormulario.add(panelIniciosesion, gridBagConstraints);
 
         panelUsuario.setFont(new java.awt.Font("Roboto", 0, 12)); // NOI18N
         panelUsuario.setForeground(new java.awt.Color(255, 51, 102));
@@ -122,17 +152,35 @@ public class interfaz extends javax.swing.JFrame {
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 0);
-        jPanel2.add(panelUsuario, gridBagConstraints);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 50);
+        panelFormulario.add(panelUsuario, gridBagConstraints);
+
+        panelAñadirnombreUsuario.setBackground(new java.awt.Color(255, 204, 255));
+        panelAñadirnombreUsuario.setForeground(new java.awt.Color(153, 153, 153));
+        panelAñadirnombreUsuario.setText("Ingrese su nombre de usuario");
+        panelAñadirnombreUsuario.setAlignmentX(0.0F);
+        panelAñadirnombreUsuario.setCursor(new java.awt.Cursor(java.awt.Cursor.TEXT_CURSOR));
+        panelAñadirnombreUsuario.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                panelAñadirnombreUsuarioMousePressed(evt);
+            }
+        });
+        panelAñadirnombreUsuario.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                panelAñadirnombreUsuarioKeyReleased(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipadx = 7;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 0);
-        jPanel2.add(panelAñadirnombreUsuario, gridBagConstraints);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 50);
+        panelFormulario.add(panelAñadirnombreUsuario, gridBagConstraints);
 
         panelInfoContraseña.setFont(new java.awt.Font("Roboto", 0, 12)); // NOI18N
         panelInfoContraseña.setForeground(new java.awt.Color(255, 51, 102));
@@ -140,19 +188,34 @@ public class interfaz extends javax.swing.JFrame {
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 0);
-        jPanel2.add(panelInfoContraseña, gridBagConstraints);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 50);
+        panelFormulario.add(panelInfoContraseña, gridBagConstraints);
 
+        panelContraseña.setBackground(new java.awt.Color(255, 204, 255));
+        panelContraseña.setForeground(new java.awt.Color(153, 153, 153));
         panelContraseña.setText("jPasswordField1");
+        panelContraseña.setAlignmentX(0.0F);
+        panelContraseña.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                panelContraseñaMousePressed(evt);
+            }
+        });
+        panelContraseña.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                panelContraseñaKeyReleased(evt);
+            }
+        });
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.ipadx = 26;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 0);
-        jPanel2.add(panelContraseña, gridBagConstraints);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(12, 50, 20, 50);
+        panelFormulario.add(panelContraseña, gridBagConstraints);
 
         botonIniciarsesion.setBackground(new java.awt.Color(153, 153, 153));
         botonIniciarsesion.setFont(new java.awt.Font("Roboto", 0, 12)); // NOI18N
@@ -162,24 +225,48 @@ public class interfaz extends javax.swing.JFrame {
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 6;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 0);
-        jPanel2.add(botonIniciarsesion, gridBagConstraints);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(12, 50, 0, 50);
+        panelFormulario.add(botonIniciarsesion, gridBagConstraints);
 
-        getContentPane().add(jPanel2, java.awt.BorderLayout.LINE_START);
+        fotomandoVideojuego.setBackground(new java.awt.Color(0, 0, 0));
 
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        javax.swing.GroupLayout fotomandoVideojuegoLayout = new javax.swing.GroupLayout(fotomandoVideojuego);
+        fotomandoVideojuego.setLayout(fotomandoVideojuegoLayout);
+        fotomandoVideojuegoLayout.setHorizontalGroup(
+            fotomandoVideojuegoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 100, Short.MAX_VALUE)
         );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 462, Short.MAX_VALUE)
+        fotomandoVideojuegoLayout.setVerticalGroup(
+            fotomandoVideojuegoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
         );
 
-        getContentPane().add(jPanel3, java.awt.BorderLayout.LINE_END);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(0, 50, 20, 0);
+        panelFormulario.add(fotomandoVideojuego, gridBagConstraints);
+
+        getContentPane().add(panelFormulario, java.awt.BorderLayout.LINE_START);
+
+        panelFotoTitulo.setBackground(new java.awt.Color(0, 0, 0));
+        panelFotoTitulo.setAlignmentX(0.0F);
+        panelFotoTitulo.setLayout(new javax.swing.BoxLayout(panelFotoTitulo, javax.swing.BoxLayout.PAGE_AXIS));
+
+        panelIniciosesion1.setFont(new java.awt.Font("Roboto", 1, 40)); // NOI18N
+        panelIniciosesion1.setForeground(new java.awt.Color(255, 51, 102));
+        panelIniciosesion1.setText("Gamers");
+        panelIniciosesion1.setAlignmentX(0.5F);
+        panelFotoTitulo.add(panelIniciosesion1);
+
+        panelIniciosesion2.setFont(new java.awt.Font("Roboto", 1, 40)); // NOI18N
+        panelIniciosesion2.setForeground(new java.awt.Color(255, 51, 102));
+        panelIniciosesion2.setText("Paradise");
+        panelIniciosesion2.setAlignmentX(0.5F);
+        panelFotoTitulo.add(panelIniciosesion2);
+
+        getContentPane().add(panelFotoTitulo, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
     private void formMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_formMousePressed
@@ -209,8 +296,51 @@ public class interfaz extends javax.swing.JFrame {
     }//GEN-LAST:event_labelSalirMouseExited
 
     private void botonIniciarsesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botonIniciarsesionActionPerformed
-        // TODO add your handling code here:
+       dialogo.setVisible(true);
+       labelUsuario.setText("Usuario: "+panelAñadirnombreUsuario.getText());
+       LabelContrasñea.setText("Contraseña: "+panelContraseña.getText());
     }//GEN-LAST:event_botonIniciarsesionActionPerformed
+
+    private void panelContraseñaMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_panelContraseñaMousePressed
+        if(!panelContraseña.getForeground().equals(Color.black)){
+           panelContraseña.setText("");
+            panelContraseña.setForeground(Color.black); 
+        }
+    }//GEN-LAST:event_panelContraseñaMousePressed
+
+    private void panelAñadirnombreUsuarioKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_panelAñadirnombreUsuarioKeyReleased
+        usuarioEscrito();
+    }//GEN-LAST:event_panelAñadirnombreUsuarioKeyReleased
+
+    private void panelContraseñaKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_panelContraseñaKeyReleased
+       usuarioEscrito();
+    }//GEN-LAST:event_panelContraseñaKeyReleased
+
+    private void usuarioEscrito(){
+        String nombre=panelAñadirnombreUsuario.getText();
+        String contrasenia=panelContraseña.getText();
+        if(!nombre.isBlank()&&!contrasenia.isBlank()&&panelAñadirnombreUsuario.getForeground().equals(Color.black)&&panelContraseña.getForeground().equals(Color.BLACK)){
+            botonIniciarsesion.setEnabled(true);
+            botonIniciarsesion.setBackground(new java.awt.Color(255,51,102));
+            botonIniciarsesion.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        }else{
+            botonIniciarsesion.setEnabled(false);
+            botonIniciarsesion.setBackground(new java.awt.Color(999999));
+            botonIniciarsesion.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        }
+    }
+    
+    
+    private void panelAñadirnombreUsuarioMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_panelAñadirnombreUsuarioMousePressed
+        if(!panelAñadirnombreUsuario.getForeground().equals(Color.black)){
+            panelAñadirnombreUsuario.setText("");
+            panelAñadirnombreUsuario.setForeground(Color.black);
+        }
+    }//GEN-LAST:event_panelAñadirnombreUsuarioMousePressed
+
+    private void botonIniciarsesion1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botonIniciarsesion1ActionPerformed
+       dialogo.dispose();
+    }//GEN-LAST:event_botonIniciarsesion1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -238,16 +368,23 @@ public class interfaz extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel LabelContrasñea;
     private javax.swing.JButton botonIniciarsesion;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
+    private javax.swing.JButton botonIniciarsesion1;
+    private javax.swing.JDialog dialogo;
+    private javax.swing.JPanel fotomandoVideojuego;
+    private javax.swing.JLabel labelDatosLogin;
     private javax.swing.JLabel labelSalir;
+    private javax.swing.JLabel labelUsuario;
     private javax.swing.JTextField panelAñadirnombreUsuario;
     private javax.swing.JPasswordField panelContraseña;
+    private javax.swing.JPanel panelFormulario;
+    private javax.swing.JPanel panelFotoTitulo;
     private javax.swing.JLabel panelInfoContraseña;
     private javax.swing.JLabel panelIniciosesion;
+    private javax.swing.JLabel panelIniciosesion1;
+    private javax.swing.JLabel panelIniciosesion2;
     private javax.swing.JLabel panelUsuario;
-    private javax.swing.JPanel panelimagen;
+    private javax.swing.JPanel panelX;
     // End of variables declaration//GEN-END:variables
 }
