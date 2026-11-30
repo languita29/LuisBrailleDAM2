@@ -1,0 +1,88 @@
+{
+  "datosJSON/clientes.json": {
+    "mtime": 1794822141.903685,
+    "seen": 1795208117.289485,
+    "ast_hash": "338931303f4f7fc9fe6ce405c0837b9a",
+    "semantic_hash": "338931303f4f7fc9fe6ce405c0837b9a",
+    "ast_empty": true
+  },
+  "datosJSON/pagos.json": {
+    "mtime": 1794822141.9037778,
+    "seen": 1795208117.289491,
+    "ast_hash": "95bdf0c05983b733d928bca3e7697d5a",
+    "semantic_hash": "95bdf0c05983b733d928bca3e7697d5a",
+    "ast_empty": true
+  },
+  "src/Clientes.java": {
+    "mtime": 1794822141.9182851,
+    "seen": 1795208117.289494,
+    "ast_hash": "55e4cac542cea4268ca90db8a9be8660",
+    "semantic_hash": "55e4cac542cea4268ca90db8a9be8660"
+  },
+  "src/CreacionTablas.java": {
+    "mtime": 1794846444.433,
+    "seen": 1795208117.2895339,
+    "ast_hash": "30e3e683cc316682036e6f0d213576cc",
+    "semantic_hash": "30e3e683cc316682036e6f0d213576cc"
+  },
+  "src/GestionClientes.java": {
+    "mtime": 1794822141.9183493,
+    "seen": 1795208117.2895622,
+    "ast_hash": "804de796d607f306dba10f667abb9870",
+    "semantic_hash": "804de796d607f306dba10f667abb9870"
+  },
+  "src/GestionFicherosCSV.java": {
+    "mtime": 1794822141.91842,
+    "seen": 1795208117.2895858,
+    "ast_hash": "aef4e1d98aca507e0d2febfb31f223d7",
+    "semantic_hash": "aef4e1d98aca507e0d2febfb31f223d7"
+  },
+  "src/GestionFicherosJSON.java": {
+    "mtime": 1794822141.9185033,
+    "seen": 1795208117.289608,
+    "ast_hash": "d824e472bf8b5b8f58055ad6259ca1b8",
+    "semantic_hash": "d824e472bf8b5b8f58055ad6259ca1b8"
+  },
+  "src/GestionPagos.java": {
+    "mtime": 1794822141.9185658,
+    "seen": 1795208117.28963,
+    "ast_hash": "4efc630a96d885be17137166bf446bc6",
+    "semantic_hash": "4efc630a96d885be17137166bf446bc6"
+  },
+  "src/InterfazFicheros.java": {
+    "mtime": 1794822141.9186242,
+    "seen": 1795208117.289651,
+    "ast_hash": "0a879ed99eaa7646dd353deb5cf916aa",
+    "semantic_hash": "0a879ed99eaa7646dd353deb5cf916aa"
+  },
+  "src/Main.java": {
+    "mtime": 1794822141.9186745,
+    "seen": 1795208117.289672,
+    "ast_hash": "3701977b2ba2b8c02fa8d144fecae4ba",
+    "semantic_hash": "3701977b2ba2b8c02fa8d144fecae4ba"
+  },
+  "src/Menu.java": {
+    "mtime": 1794822141.9187424,
+    "seen": 1795208117.2896929,
+    "ast_hash": "068c2297b5e71a07717eaa2be2427e9c",
+    "semantic_hash": "068c2297b5e71a07717eaa2be2427e9c"
+  },
+  "src/MigrarCSVToJson.java": {
+    "mtime": 1794822141.918807,
+    "seen": 1795208117.2897139,
+    "ast_hash": "d4c4d075ecb799969c991ffea50df391",
+    "semantic_hash": "d4c4d075ecb799969c991ffea50df391"
+  },
+  "src/PagosRepostaje.java": {
+    "mtime": 1794822141.9188638,
+    "seen": 1795208117.2897348,
+    "ast_hash": "044c0c894379617bfec7e85fd8de2b37",
+    "semantic_hash": "044c0c894379617bfec7e85fd8de2b37"
+  },
+  "src/PrimeraConexionSQLite.java": {
+    "mtime": 1794825851.971,
+    "seen": 1795208117.2897558,
+    "ast_hash": "9ece2b2c7e72ac9cbad492b24001f034",
+    "semantic_hash": "9ece2b2c7e72ac9cbad492b24001f034"
+  }
+}
