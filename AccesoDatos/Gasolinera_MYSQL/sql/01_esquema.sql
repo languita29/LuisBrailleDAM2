@@ -3,11 +3,16 @@
 -- Ampliación de la aplicación de gasolinera con MySQL - Fase 1
 -- Acceso a Datos - 2.º DAM
 --
--- ESTADO: PARCIAL. Contiene solo el bloque 1 del diseño:
---   estaciones, ficha de facturación, tipos de combustible y surtidores.
---   Los demás bloques (personal, clientes, productos, proveedores,
---   campañas, ventas, devoluciones, incidencias, historial de precios)
---   se añadirán en las siguientes sesiones.
+-- ESTADO: PARCIAL.
+--   Bloque 1 (cerrado): estaciones, ficha de facturación, tipos de
+--   combustible y surtidores.
+--   Bloque 2 (en curso): empleados, tipos de función y asignaciones de
+--   función (periodos). Faltan las 4 tablas específicas de cada función
+--   (cajero, expendedor, responsable de tienda, jefe de estación) y la
+--   supervisión.
+--   Los demás bloques (clientes, productos, proveedores, campañas,
+--   ventas, devoluciones, incidencias, historial de precios) se
+--   añadirán en las siguientes sesiones.
 --
 -- ORDEN DE EJECUCIÓN DE LOS SCRIPTS (cuando estén todos):
 --   01_esquema.sql -> 02_triggers.sql -> 03_datos.sql
@@ -148,3 +153,102 @@ CREATE TABLE surtidor (
     ON DELETE RESTRICT
     ON UPDATE RESTRICT
 ) ENGINE=InnoDB;
+
+-- =====================================================================
+-- BLOQUE 2: PERSONAL (parte en curso)
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- Tabla 5: empleado
+-- Origen en el enunciado: "Cada empleado tiene un número interno único,
+-- documento de identidad, nombre, datos de contacto y fecha de
+-- incorporación. En esta versión trabaja adscrito a una única estación,
+-- que puede tener varios empleados."
+-- Decisiones propias (ver justificaciones.md):
+--  - documento_identidad UNIQUE: una persona no figura dos veces
+--    (el enunciado no lo dice, es una deducción).
+--  - email UNIQUE (correo individual); telefono NO único (puede ser un
+--    fijo compartido). Ambos obligatorios.
+--  - estacion_id obligatoria, sin UNIQUE. El enunciado NO obliga a que
+--    una estación tenga empleados.
+-- PENDIENTE: la supervisión (columna que apunta a otro empleado) se
+-- añadirá en la parte 3 del bloque.
+-- ---------------------------------------------------------------------
+CREATE TABLE empleado (
+  id                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  numero_interno      VARCHAR(20)  NOT NULL,
+  documento_identidad VARCHAR(20)  NOT NULL,
+  nombre              VARCHAR(100) NOT NULL,
+  telefono            VARCHAR(20)  NOT NULL,
+  email               VARCHAR(100) NOT NULL,
+  fecha_incorporacion DATE         NOT NULL,
+  estacion_id         INT UNSIGNED NOT NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT uq_empleado_numero_interno UNIQUE (numero_interno),
+  CONSTRAINT uq_empleado_documento UNIQUE (documento_identidad),
+  CONSTRAINT uq_empleado_email UNIQUE (email),
+  CONSTRAINT fk_empleado_estacion FOREIGN KEY (estacion_id)
+    REFERENCES estacion (id)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Tabla 6: tipo_funcion
+-- NO sale del enunciado: lista de funciones (cajero, expendedor,
+-- responsable de tienda, jefe de estación). Tabla aparte porque el
+-- enunciado prevé funciones nuevas: "La empresa prevé añadir otras
+-- funciones en el futuro, con información específica propia."
+-- Una función nueva seguirá necesitando su propia tabla específica.
+-- ---------------------------------------------------------------------
+CREATE TABLE tipo_funcion (
+  id     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(50)  NOT NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT uq_tipo_funcion_nombre UNIQUE (nombre)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Tabla 7: asignacion_funcion (un periodo de una función por fila)
+-- Origen en el enunciado: "Estas funciones se asignan y retiran de
+-- manera independiente. De cada periodo deben conservarse la fecha de
+-- inicio, la fecha de fin cuando termine y las condiciones específicas
+-- que tuvo esa asignación." y "El historial anterior debe permanecer
+-- intacto".
+--  - No se borran filas: cada periodo queda como historial.
+--  - fecha_fin opcional: vacía significa que el empleado sigue en la
+--    función.
+--  - empleado_id sin UNIQUE: una persona tiene varias asignaciones.
+--  - tipo_funcion_id guarda el tipo en esta tabla (duplica lo que dirá
+--    la tabla específica, a propósito, para verlo de un vistazo).
+-- PENDIENTE DE DECIDIR: protección parcial
+--   UNIQUE (empleado_id, tipo_funcion_id, fecha_inicio)
+--   (evita el mismo periodo duplicado; no detecta solapes en general).
+-- LIMITACIONES (fase 2): la base de datos no impide periodos solapados
+-- de una misma función para una misma persona, ni que tipo_funcion_id
+-- no coincida con la tabla específica en la que aparece el periodo.
+-- ---------------------------------------------------------------------
+CREATE TABLE asignacion_funcion (
+  id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  empleado_id     INT UNSIGNED NOT NULL,
+  tipo_funcion_id INT UNSIGNED NOT NULL,
+  fecha_inicio    DATE         NOT NULL,
+  fecha_fin       DATE         NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_asignacion_empleado FOREIGN KEY (empleado_id)
+    REFERENCES empleado (id)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT,
+  CONSTRAINT fk_asignacion_tipo_funcion FOREIGN KEY (tipo_funcion_id)
+    REFERENCES tipo_funcion (id)
+    ON DELETE RESTRICT
+    ON UPDATE RESTRICT
+) ENGINE=InnoDB;
+
+-- PENDIENTE (siguiente sesión): tablas específicas de cada función. Cada
+-- una guardará solo su dato propio, apuntará a asignacion_funcion con
+-- una clave foránea UNIQUE (un solo conjunto de condiciones por periodo):
+--   cajero: límite autorizado para devoluciones
+--   expendedor: número y caducidad de la acreditación
+--   responsable de tienda: presupuesto autorizado de compras
+--   jefe de estación: nivel de autorización

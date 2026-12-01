@@ -2,7 +2,7 @@
 
 Documento de apoyo al diseño relacional de la Fase 1 (gasolinera con MySQL). Recoge las decisiones que **no vienen escritas en el enunciado** y las que hubo que razonar, con la frase del enunciado de la que parten, las alternativas que se valoraron y el motivo de la elección.
 
-Estado: bloque 1 (estaciones, ficha de facturación, combustibles y surtidores). Se irá ampliando con el resto de bloques. Las decisiones se han tomado a partir del debate con la IA, que propuso opciones y pegas; la elección final en cada caso es mía.
+Estado: bloque 1 cerrado (estaciones, ficha de facturación, combustibles y surtidores) y bloque 2 en curso (empleados, tipos de función y periodos de función). Se irá ampliando con el resto de bloques. Las decisiones se han tomado a partir del debate con la IA, que propuso opciones y pegas; la elección final en cada caso es mía.
 
 ---
 
@@ -102,6 +102,38 @@ Estado: bloque 1 (estaciones, ficha de facturación, combustibles y surtidores).
 - **Decisión:** `gasolinera`.
 - **Motivo:** el enunciado no fija nombre. Se elige uno sencillo para no confundirse. Debe coincidir en los scripts y en la conexión JDBC.
 
+## 16. Tabla `empleado`: unicidad y obligatoriedad
+
+- **Enunciado:** "Cada empleado tiene un número interno único, documento de identidad, nombre, datos de contacto y fecha de incorporación. En esta versión trabaja adscrito a una única estación, que puede tener varios empleados." No dice si el documento es único ni qué son los datos de contacto.
+- **Decisiones:** `numero_interno` UNIQUE (lo dice el texto). `documento_identidad` UNIQUE: una persona no puede figurar dos veces en la empresa (**deducción mía**). Contacto en dos columnas, `telefono` y `email`, ambas obligatorias para poder localizar siempre al empleado. `email` UNIQUE, porque cada persona tiene su correo de empresa (rectifiqué mi primera idea de dejarlo sin UNIQUE). `telefono` sin UNIQUE: puede ser un fijo compartido de la estación o de una familia.
+- **Pega asumida:** un buzón de grupo compartido no cabe como email de un empleado.
+- **`estacion_id`:** obligatoria, porque "trabaja adscrito a una única estación"; sin UNIQUE porque una estación puede tener varios. El enunciado **no** obliga a que una estación tenga empleados (a diferencia de los surtidores). Uniones con `RESTRICT`.
+- **Tipos:** `documento_identidad` y `numero_interno` como `VARCHAR(20)` (el documento lleva letra; DNI, NIE y pasaporte caben, con unos 9 caracteres; el número interno puede tener ceros delante o prefijo, como "EMP-0042", que un entero perdería). `nombre` y `email` `VARCHAR(100)`, `telefono` `VARCHAR(20)`, `fecha_incorporacion` `DATE`.
+
+## 17. Las funciones van en una tabla de periodos, no en una columna del empleado
+
+- **Enunciado:** "en estaciones pequeñas puede trabajar como cajero y expendedor a la vez", "Estas funciones se asignan y retiran de manera independiente", "Una persona puede abandonar una función y recuperarla después con otras condiciones", "El historial anterior debe permanecer intacto".
+- **Alternativa descartada:** una columna `tipo_empleado` en `empleado`: solo guarda un valor, no admite varias funciones a la vez ni conserva el historial.
+- **Decisión:** tabla `asignacion_funcion`, con una fila por periodo de una función (`empleado_id`, `tipo_funcion_id`, `fecha_inicio`, `fecha_fin`). No se borran filas: así queda el historial, y recuperar una función es un periodo nuevo.
+- **`fecha_fin` opcional:** el enunciado habla de "la fecha de fin cuando termine". Vacía significa que sigue en la función; obligatoria obligaría a inventar una fecha falsa. `fecha_inicio` sí es obligatoria.
+- **Sin UNIQUE en `empleado_id`:** una persona tiene varios periodos.
+- **Empleados sin funciones:** no necesitan nada especial, basta con que no tengan filas.
+
+## 18. Condiciones específicas: tabla común y una tabla por función
+
+- **Enunciado:** cada función lleva un dato propio (límite de devoluciones del cajero, acreditación con número y caducidad del expendedor, presupuesto del responsable de tienda, nivel de autorización del jefe) y "La empresa prevé añadir otras funciones en el futuro, con información específica propia."
+- **Alternativa descartada:** una sola tabla con una columna para cada dato propio: cada fila dejaría casi todas vacías y habría que modificarla con cada función nueva.
+- **Decisión (idea propia):** `asignacion_funcion` guarda lo común, y una tabla específica por función guarda solo su dato propio y apunta a la asignación.
+- **Un conjunto de condiciones por periodo:** la clave foránea de cada tabla específica irá con UNIQUE. Si cambian las condiciones (por ejemplo, el límite sube de 50 a 80 €), se cierra el periodo y se abre uno nuevo. Así el historial queda en las fechas del propio periodo. La alternativa (varios límites dentro de un periodo) obligaría a un historial dentro del historial que el enunciado no pide.
+- **Estado:** las tablas específicas están **pendientes de diseñar** (columnas, tipos y obligatoriedad).
+
+## 19. El tipo de función, en una columna y en una tabla aparte
+
+- **Decisión:** `asignacion_funcion` lleva `tipo_funcion_id`, que apunta a la tabla `tipo_funcion` (`id`, `nombre` UNIQUE). Se guarda el tipo en la tabla común aunque la tabla específica ya lo indique implícitamente.
+- **Motivo:** se ve de un vistazo el puesto de cada periodo sin consultar otras tablas. El enunciado permite duplicar con una razón ("Evitad duplicar información salvo que exista una razón").
+- **Tabla aparte, no lista cerrada:** el enunciado prevé funciones nuevas, y con una tabla se añaden filas sin modificar la columna. Matiz: una función nueva seguirá necesitando su tabla específica. **`tipo_funcion` no sale del enunciado.**
+- **Riesgo asumido:** la base de datos no impide que `tipo_funcion_id` no coincida con la tabla específica en la que aparece el periodo. Pendiente para la fase 2.
+
 ---
 
 ## Reglas pendientes (que la base de datos no garantiza sola)
@@ -110,6 +142,14 @@ Estado: bloque 1 (estaciones, ficha de facturación, combustibles y surtidores).
 |---|---|---|
 | "No admite estaciones sin su ficha" | Pendiente (fase 2) | Alta de estación y ficha dentro de una misma transacción: o se guardan las dos o ninguna. No se usan referencias circulares imposibles de cargar. |
 | "Cada estación tiene al menos un surtidor" y "No se permite retirar su último surtidor" | Pendiente (fase 2) | Control adicional al dar de alta una estación y al borrar un surtidor (trigger o lógica de la aplicación), por decidir. |
+
+## Reglas pendientes del bloque 2
+
+| Regla del enunciado | Estado | Cómo se tratará |
+|---|---|---|
+| "No se admiten periodos solapados de una misma función para una misma persona" | Pendiente (fase 2) | Un `UNIQUE` no compara rangos de fechas. Trigger o control en la aplicación. Posible protección parcial, **por decidir**: `UNIQUE (empleado_id, tipo_funcion_id, fecha_inicio)`, que solo evita periodos duplicados, no solapes en general. |
+| Coherencia entre `tipo_funcion_id` y la tabla específica del periodo | Pendiente (fase 2) | Control adicional. |
+| Supervisión: nadie se supervisa a sí mismo ni depende de alguien bajo su supervisión | **Sin diseñar todavía** | Parte 3 del bloque 2. |
 
 ## Para más adelante
 
