@@ -31,12 +31,12 @@ AccesoDatos/
 | **Idioma código/docs** | Español                                             |
 | **IDE**                | IntelliJ IDEA                                       |
 | **Repositorio**        | `https://github.com/languita29/LuisBrailleDAM2.git` |
-| **Paquete base**       | `es.iesluisbraille.accesodatos` (donde aplica)      |
+
 # Siguientes pasos
 
-Todos los proyectos tienen que tener estos ficheros que son los primeros a leer y en este orden:
-1. docs/context.md
-2. docs/agents.md
+Todos los proyectos tienen que tener estos ficheros que son los primeros a leer y en este orden, HAY QUE SEGUIR ESTE ORDEN ANTES DE INVESTIGAR OTROS FICHEROS:
+1. docs/agents.md
+2. docs/context.md
 3. readme.md
 4. graphify-out
 5. lo que encuentres

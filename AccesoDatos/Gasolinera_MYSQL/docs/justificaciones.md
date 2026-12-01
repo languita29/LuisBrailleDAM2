@@ -2,8 +2,6 @@
 
 Documento de apoyo al diseño relacional de la Fase 1 (gasolinera con MySQL). Recoge las decisiones que **no vienen escritas en el enunciado** y las que hubo que razonar, con la frase del enunciado de la que parten, las alternativas que se valoraron y el motivo de la elección.
 
-Estado: bloque 1 cerrado (estaciones, ficha de facturación, combustibles y surtidores) y bloque 2 en curso (empleados, tipos de función y periodos de función). Se irá ampliando con el resto de bloques. Las decisiones se han tomado a partir del debate con la IA, que propuso opciones y pegas; la elección final en cada caso es mía.
-
 ---
 
 ## 1. Cada tabla tiene un `id` autoincremental además de su código de negocio
@@ -154,3 +152,212 @@ Estado: bloque 1 cerrado (estaciones, ficha de facturación, combustibles y surt
 ## Para más adelante
 
 - Longitud de la referencia de ticket completa (serie + guion + número) cuando se diseñe la tabla de ventas: la referencia debe ser única en toda la empresa.
+
+---
+
+## 20. Bloque 3: Clientes y tarjetas de fidelización
+
+### 20.1 Cliente y tarjeta en tablas separadas
+- **Enunciado:** "De los clientes registrados se guarda un código único, nombre y datos de contacto. No es obligatorio facilitar todos los medios de contacto." Y "La empresa dispone de tarjetas de fidelización identificadas por un número único. Puede recibir un lote y registrarlo antes de entregarlas: esas tarjetas permanecen sin titular."
+- **Decisión:** Dos tablas: `cliente` y `tarjeta_fidelizacion`. `tarjeta_fidelizacion.cliente_id` FK NULLABLE + UNIQUE (1:1 opcional). `fecha_emision` obligatoria en tarjeta, `fecha_asignacion` NULLABLE.
+- **Motivo:** Una tarjeta puede existir sin cliente (lote recibido). Un cliente puede no tener tarjeta. No se comparten tarjetas (UNIQUE en cliente_id). Separar permite trazabilidad completa.
+
+### 20.2 Teléfono y email NULLABLE en cliente
+- **Enunciado:** "No es obligatorio facilitar todos los medios de contacto; decidid cuáles pueden faltar y documentad el criterio."
+- **Decisión:** `telefono` y `email` NULLABLE (no obligatorios).
+- **Motivo:** El enunciado lo permite explícitamente. Criterio: al menos uno debería estar presente para contactar, pero BD no lo fuerza (validación en Java).
+
+---
+
+## 21. Bloque 4: Productos (envasados y a granel)
+
+### 21.1 Herencia: Producto abstracto + dos subclases
+- **Enunciado:** "Cada producto pertenece a una única modalidad y la mantiene durante toda su comercialización. Una bolsa preparada y una venta a granel del mismo alimento son referencias comerciales diferentes." "Para los productos envasados se indica el formato del envase; para los productos a granel se conserva la precisión de pesada admitida." "Cuando la aplicación prepare una línea de ticket, deberá validar la cantidad y calcular el importe según las reglas de su modalidad. El proceso que prepara el ticket debe poder trabajar con productos de ambas modalidades sin repetir en él todas las decisiones sobre cómo se vende cada uno."
+- **Decisión:** `Producto` clase abstracta con `validarCantidad(double)` y `calcularImporte(double)` abstractos. Subclases `ProductoEnvasado` (formato_envase) y `ProductoGranel` (precision_pesada). FK UNIQUE desde cada subclase a `producto.id` (herencia 1:1).
+- **Motivo:** Polimorfismo limpio: el ticket trata `List<Producto>` y llama `validarCantidad()` / `calcularImporte()` sin saber la modalidad concreta. Cumple "sin repetir decisiones". Extensible: nueva modalidad = nueva subclase sin tocar código existente.
+
+### 21.2 Validación cantidad envasado: entero positivo
+- **Enunciado:** "En los primeros, la cantidad comprada es un número entero positivo de unidades."
+- **Decisión:** `validarCantidad()` retorna true solo si `cantidad > 0` y `cantidad == Math.floor(cantidad)` (sin parte decimal).
+- **Motivo:** Rechaza 0, negativos, y decimales (1.5 ✗). Acepta 2.0 ✓ (equivalente a entero).
+
+### 21.3 Validación cantidad granel: precisión pesada
+- **Enunciado:** "En los segundos, puede ser decimal y debe respetar la precisión de pesada admitida por el producto."
+- **Decisión:** `precisionPesada` en `producto_granel` = nº decimales permitidos (3 = 0.001 kg, 2 = 0.01 kg). `validarCantidad()` verifica que `Math.round(cantidad * 10^precision) / 10^precision == cantidad`.
+- **Motivo:** Controla que no se introduzcan más decimales de los que la balanza admite. Ej: precisión 3 → 0.500 ✓, 0.123 ✓, 0.1234 ✗.
+
+### 21.4 Precio venta > 0 y snapshot en línea_venta
+- **Enunciado:** "Los precios de venta deben estar siempre informados y ser mayores que cero." "Cada línea conserva la cantidad vendida, el precio unitario realmente aplicado y el importe resultante. El precio del catálogo puede cambiar después: esos cambios no deben recalcular ni modificar tickets anteriores."
+- **Decisión:** `producto.precio_venta` CHECK > 0. `linea_venta` guarda `precio_unitario` e `importe` como snapshot (no FK a precio actual).
+- **Motivo:** Trazabilidad: el ticket refleja lo cobrado realmente, no el precio actual del catálogo.
+
+### 21.5 Productos retirados: estado_comercializacion ENUM
+- **Enunciado:** "Los productos retirados deben seguir siendo identificables en las operaciones antiguas."
+- **Decisión:** `estado_comercializacion` ENUM('activo','retirado') DEFAULT 'activo'. No se borran, solo cambian estado.
+- **Motivo:** Conserva trazabilidad en ventas/devoluciones antiguas. Validación Java: no permitir venta normal de productos 'retirado'.
+
+---
+
+## 22. Bloque 5: Proveedores y suministro
+
+### 22.1 Proveedor: código_interno y NIF únicos
+- **Enunciado:** "De los proveedores se guarda un código interno único, identificación fiscal, razón social y datos de contacto."
+- **Decisión:** `codigo_interno` UNIQUE, `identificacion_fiscal` UNIQUE. Teléfono/email NULLABLE.
+- **Motivo:** NIF único evita duplicados fiscales. Código interno es referencia de negocio.
+
+### 22.2 Suministro: N:M con UNIQUE compuesto
+- **Enunciado:** "Un proveedor puede suministrar varios productos y un producto puede comprarse a varios proveedores. Para cada acuerdo interesa conocer la referencia que utiliza ese proveedor, el precio de compra acordado y el plazo habitual de entrega. No se duplicará el mismo acuerdo vigente entre un proveedor y un producto."
+- **Decisión:** Tabla `suministro` con `proveedor_id + producto_id` UNIQUE compuesto. Columnas: `referencia_proveedor`, `precio_compra` > 0 CHECK, `plazo_entrega_dias`.
+- **Motivo:** UNIQUE compuesto evita duplicado proveedor+producto. Precio compra snapshot por acuerdo.
+
+### 22.3 Regla "al menos uno" y "no eliminar último": fase 2
+- **Enunciado:** "Todo proveedor registrado debe suministrar al menos un producto y todo producto del catálogo debe tener al menos un proveedor. Estas condiciones también se aplican a productos retirados... No se puede confirmar un alta incompleta ni eliminar el último acuerdo dejando aislado al proveedor o al producto."
+- **Decisión:** BD no lo fuerza (FK RESTRICT no impide 0 acuerdos). Fase 2: transacción conjunta alta proveedor+producto+suministro, y validación antes de borrar último suministro.
+- **Motivo:** Requiere lógica multi-tabla/transacciones que Fase 1 no implementa.
+
+---
+
+## 23. Bloque 6: Campañas promocionales
+
+### 23.1 Campaña: fechas con CHECK fin >= inicio
+- **Enunciado:** "La empresa prepara campañas con un código único, nombre, descripción y fechas de inicio y fin. La fecha de fin no puede ser anterior a la de inicio."
+- **Decisión:** `fecha_inicio`, `fecha_fin` DATE NOT NULL. CHECK `fecha_fin >= fecha_inicio`.
+- **Motivo:** Garantía en BD de regla explícita.
+
+### 23.2 Inscripción: UNIQUE cliente+campaña
+- **Enunciado:** "Un cliente puede inscribirse en varias campañas y cada campaña puede tener numerosos inscritos. Se conserva la fecha de cada inscripción y no se permite inscribir dos veces al mismo cliente en la misma campaña. La participación requiere que el cliente esté registrado, pero no que tenga tarjeta."
+- **Decisión:** `inscripcion_campaña` con `cliente_id + campaña_id` UNIQUE. `fecha_inscripcion` obligatoria. FK a cliente (requiere cliente registrado).
+- **Motivo:** Evita duplicados. No exige tarjeta (cliente_id basta).
+
+---
+
+## 24. Bloque 7: Ventas y pagos
+
+### 24.1 Venta: referencia_ticket única global
+- **Enunciado:** "Cada venta de tienda se realiza en una única estación y la registra un empleado. Tiene una referencia de ticket única en la empresa... Las compras anónimas también deben poder guardarse."
+- **Decisión:** `referencia_ticket` VARCHAR(31) UNIQUE (formato `serie-numero`, ej: `A-0001`). `cliente_id` NULLABLE (compra anónima). `estado_cobro` ENUM('pendiente','parcial','pagado') DEFAULT 'pendiente'.
+- **Motivo:** Formato serie+número legible y único global. Estados distinguen cobro multipago en curso.
+
+### 24.2 Línea_venta: snapshot precio + importe
+- **Enunciado:** "Cada línea conserva la cantidad vendida, el precio unitario realmente aplicado y el importe resultante. El precio del catálogo puede cambiar después: esos cambios no deben recalcular ni modificar tickets anteriores. Tampoco se reconstruirá un precio antiguo buscando el cambio más cercano en un historial; el precio cobrado debe quedar guardado en la propia línea."
+- **Decisión:** `linea_venta` guarda `precio_unitario` e `importe` (cantidad * precio_unitario, redondeado 2 decimales). `numero_orden` UNIQUE por venta.
+- **Motivo:** Cumple requisito de no recalcular. Importe guardado evita errores de redondeo acumulado.
+
+### 24.3 Pago_tienda: multipago por venta
+- **Enunciado:** "Un cobro de tienda corresponde a una única venta y una venta puede cobrarse mediante uno o varios pagos, por ejemplo parte en efectivo y parte con tarjeta. Se necesita conocer importe, fecha y hora, y medio de pago. Mientras se completa el cobro puede no haber todavía pagos suficientes; al confirmar que la venta está pagada, la suma debe coincidir con su importe."
+- **Decisión:** `pago_tienda` con `venta_id` FK, `importe`, `fecha_hora`, `medio_pago` ENUM('efectivo','tarjeta','otro'). Venta.estado_cobro se actualiza en Java: 'pendiente' (0 pagos), 'parcial' (suma < total), 'pagado' (suma == total).
+- **Motivo:** Permite multipago. Suma validada en Java/Fase 2 (trigger opcional).
+
+---
+
+## 25. Bloque 8: Devoluciones
+
+### 25.1 Devolución por línea_venta (no por venta)
+- **Enunciado:** "Cada devolución registrada corresponde a una línea concreta de una venta ya pagada... Si se devuelven productos de varias líneas, se registran las devoluciones correspondientes a cada una."
+- **Decisión:** `devolucion.linea_venta_id` FK (no venta_id). Una devolución = una línea concreta.
+- **Motivo:** Trazabilidad granular. Permite devoluciones parciales por línea.
+
+### 25.2 Importe reintegrado desde precio original
+- **Enunciado:** "El importe se calcula a partir del precio que se cobró en la venta original, no del precio vigente."
+- **Decisión:** `importe_reintegrado` calculado en Java usando `linea_venta.precio_unitario` (snapshot), no `producto.precio_venta`.
+- **Motivo:** Garantiza que devolución usa precio real cobrado.
+
+### 25.3 Acumulación no supera original: fase 2
+- **Enunciado:** "Se permiten devoluciones parciales y varias devoluciones sucesivas de una misma línea, siempre que la cantidad total aceptada no supere la comprada... El criterio de redondeo debe evitar que varias devoluciones parciales permitan reintegrar más del importe de la línea."
+- **Decisión:** BD no controla acumulación (requiere SUM sobre devoluciones previas). Fase 2: trigger BEFORE INSERT o validación Java que sume `devolucion.cantidad` previas y compare con `linea_venta.cantidad`. Redondeo 2 decimales en cada importe.
+- **Motivo:** Control multi-fila no viable en CHECK simple.
+
+### 25.4 apta_reventa BOOLEAN
+- **Enunciado:** "También se indica si la mercancía devuelta es apta para volver a venderse. Registrar una devolución a granel no implica que el alimento pueda volver al dispensador."
+- **Decisión:** `apta_reventa` BOOLEAN DEFAULT FALSE.
+- **Motivo:** Diferencia entre envasado (puede volver a estantería) y granel (no vuelve al dispensador).
+
+---
+
+## 26. Bloque 9: Incidencias
+
+### 26.1 Incidencia: responsable nullable, solo actual
+- **Enunciado:** "En cada estación se registran incidencias con una referencia única, descripción, fecha y hora de apertura y estado. Al abrir una incidencia puede no conocerse todavía quién la atenderá." "Una incidencia puede permanecer sin asignar o tener un único empleado responsable en cada momento... En esta fase solo es necesario conservar al responsable actual."
+- **Decisión:** `empleado_responsable_id` FK NULLABLE. `estado` ENUM('abierta','en_proceso','cerrada') DEFAULT 'abierta'. `referencia_unica` UNIQUE global.
+- **Motivo:** Fase 1 solo responsable actual (no historial). Separado de supervisión y funciones.
+
+---
+
+## 27. Bloque 10: Historial de precios
+
+### 27.1 Trigger obligatorio AFTER UPDATE
+- **Enunciado:** "Cada vez que se modifique realmente el precio de venta de un producto, MySQL deberá registrar automáticamente el producto afectado, el precio anterior, el nuevo y la fecha y hora del cambio. Este comportamiento se implementará mediante un trigger de la base de datos y funcionará también si el precio se modifica directamente desde una herramienta SQL. El programa Java no será el encargado de insertar ese registro."
+- **Decisión:** Trigger `trg_producto_historial_precio` AFTER UPDATE ON `producto`. Inserta en `historial_precio` SOLO si `NEW.precio_venta <> OLD.precio_venta`. No registra INSERT (creación), ni UPDATE mismo precio, ni UPDATE otros campos.
+- **Motivo:** Cumple requisito exacto: automático en BD, solo cambios reales de precio.
+
+### 27.2 Transacciones revierten historial
+- **Enunciado:** "Con las tablas InnoDB exigidas en esta práctica, si se modifica un precio dentro de una transacción y después se deshace, también debe desaparecer la entrada histórica producida por ese cambio."
+- **Decisión:** Trigger AFTER + InnoDB → ROLLBACK revierte tanto precio como fila en `historial_precio` (misma transacción).
+- **Motivo:** Comportamiento nativo de InnoDB + trigger AFTER. No se necesita trigger compensatorio.
+
+---
+
+## 28. Decisiones transversales
+
+### 28.1 PK siempre INT UNSIGNED AUTO_INCREMENT
+- **Enunciado:** "Todas las tablas [...] tendrán una clave primaria formada por un único entero autoincremental."
+- **Decisión:** Aplicado a TODAS las 26 tablas (incluidas asociaciones, históricos, periodos).
+- **Motivo:** Regla explícita. Identidad técnica separada de referencias de negocio.
+
+### 28.2 FK siempre RESTRICT
+- **Enunciado:** "Indicad las referencias entre tablas y qué debe suceder cuando se intenta modificar o eliminar información relacionada." + "se conserva el rastro de lo ocurrido" (múltiples menciones).
+- **Decisión:** `ON DELETE RESTRICT` y `ON UPDATE RESTRICT` en TODAS las FK.
+- **Motivo:** Impide borrado/cambio accidental de datos referenciados. Conserva rastro completo.
+
+### 28.3 Textos VARCHAR, teléfonos VARCHAR, fechas DATE/DATETIME
+- **Decisión:** `VARCHAR` para todos los textos (incluye teléfono). `DATE` para fechas, `DATETIME` para timestamps. `DECIMAL` para dinero/cantidades.
+- **Motivo:** Teléfono como texto conserva prefijos/espacios. `DECIMAL` evita errores flotantes en dinero.
+
+---
+
+## 29. Debates resueltos (§6 context.md)
+
+### 29.1 §6.1: UNIQUE parcial en `asignacion_funcion` → **Opción B (NO añadir)**
+- **Regla:** "No se admiten periodos solapados de una misma función para una misma persona."
+- **Decisión:** No añadir `UNIQUE (empleado_id, tipo_funcion_id, fecha_inicio)`.
+- **Justificación:** UNIQUE solo evita mismo `fecha_inicio` duplicado. **No detecta solapes reales** (rangos que se cruzan con inicios distintos). Ej: periodo 1/1–31/3 y 15/1–15/2 tienen inicio distinto → UNIQUE lo permite, pero hay solape. Validación completa requiere comparar `fecha_inicio` y `fecha_fin` entre filas → trigger o Java Fase 2. Añadir UNIQUE daría falsa sensación de seguridad.
+
+### 29.2 §6.2: `nivel_autorizacion` en `funcion_jefe_estacion` → **Opción B (VARCHAR)**
+- **Decisión:** `VARCHAR(20)` con valores `'basico'`, `'avanzado'`, `'total'` + CHECK.
+- **Justificación:** Legible en consultas directas. Extensible sin migración (añadir `'super'` no toca esquema). Orden requiere `CASE` en SQL pero en Java es trivial (`enum` con `ordinal()`). Incluye CHECK para integridad en BD.
+
+### 29.3 §6.3: CHECK `supervisor_id <> id` → **Opción A (SÍ en BD)**
+- **Decisión:** `CONSTRAINT chk_empleado_no_auto_supervision CHECK (supervisor_id <> id)`.
+- **Justificación:** Costo cero, evita error tonto directo (auto-supervisión). Ciclos indirectos (A→B→C→A) igual requieren validación en Java (recorrido grafo), así que el CHECK no los resuelve pero tampoco estorba. MySQL 8.0.16+ soporta CHECK.
+
+### 29.4 §6.4: `texto_pie` nullable → **Opción A (NULL)**
+- **Decisión:** `texto_pie` VARCHAR(255) NULL.
+- **Justificación:** Semántica: "no hay texto" ≠ "texto vacío". El enunciado dice "el texto que aparece al pie" — puede faltar.
+
+### 29.5 §6.5: Referencia ticket formato → **Opción A (serie-número)**
+- **Decisión:** `referencia_ticket` VARCHAR(31) = `serie (≤20) + '-' + número (≤10)`.
+- **Justificación:** Cumple "serie por estación + contador + única empresa". Legible, ordenable, longitud controlada.
+
+### 29.6 §6.6: Modelo Java Producto → **Opción A (Herencia abstracta + polimorfismo)**
+- **Decisión:** `Producto` abstracto → `ProductoEnvasado` / `ProductoGranel` con `validarCantidad()` y `calcularImporte()` sobrescritos.
+- **Justificación:** Limpio OO. El ticket trata `List<Producto>` y llama métodos polimórficos sin `if/else` por modalidad. Cumple "sin repetir decisiones". Extensible: nueva modalidad = nueva subclase.
+
+### 29.7 §6.7: Migración paquete Java → **Opción B (Mantener default package)**
+- **Decisión:** NO refactorizar a paquete en Fase 1.
+- **Justificación:** Código CSV/JSON heredado funciona en default package. Refactor ahora rompería o requeriría cambios en clases heredadas que no se deben tocar ("conservar funcionalidades anteriores"). Fase 2 hará paquete al integrar JDBC.
+
+---
+
+## 30. Reglas pendientes consolidadas (Fase 2)
+
+| Regla | Tablas afectadas | Tratamiento Fase 2 |
+|-------|------------------|-------------------|
+| Estación sin ficha | `estacion`, `configuracion_facturacion` | Transacción conjunta INSERT ambas |
+| Estación sin surtidores / no retirar último | `estacion`, `surtidor` | Trigger BEFORE DELETE surtidor + validación alta |
+| Periodos solapados misma función | `asignacion_funcion` | Trigger BEFORE INSERT/UPDATE comparando rangos |
+| Coherencia `tipo_funcion_id` vs tabla específica | `asignacion_funcion` + 4 específicas | Trigger AFTER INSERT/UPDATE verificando coincidencia |
+| Ciclos supervisión indirectos | `empleado.supervisor_id` | Validación Java: recorrido grafo detectando visitados |
+| Devolución acumulada > original | `devolucion`, `linea_venta` | Trigger BEFORE INSERT sumando previas + redondeo seguro |
+| Proveedor/Producto sin acuerdos | `proveedor`, `producto`, `suministro` | Transacción conjunta alta + validación antes de borrar último |
+| Suma pagos = total venta | `venta`, `pago_tienda` | Trigger AFTER INSERT/UPDATE/DELETE en pago_tienda actualizando estado_cobro |
+| Último surtidor no borrable | `surtidor` | Trigger BEFORE DELETE contando surtidores por estación |

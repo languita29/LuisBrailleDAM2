@@ -1,27 +1,27 @@
 # AGENTS.md — Instrucciones para IA (Gasolinera MySQL Fase 1)
 
 ## 1. Contexto del proyecto
-- **Módulo:** Acceso a Datos, 2º DAM — IES Luis Braille
-- **Fase actual:** 1 (diseño relacional + modelo Java ≥15 clases + trigger precios)
-- **Proyecto activo:** `/AccesoDatos/Gasolinera_MYSQL/`
+- **Fase actual:** 1 (diseño relacional + modelo Java ≥15 clases + trigger precios) — **COMPLETA**
 - **Estado real:** Ver `docs/context.md` (source of truth)
 - **Enunciado:** `docs/Caso_practico_Gasolinera_MySQL_Fase_1.md` (NO TOCAR)
 - **Justificaciones:** `docs/justificaciones.md`
 
 ## 2. Estilo de código (seguir SIEMPRE)
 
-### 2.1 Modelo de dominio
+### 2.1 Modelo de dominio (heredado CSV/JSON + nuevo dominio Fase 1)
 - Clases `implements Comparable<T>` con `compareTo` para orden natural:
-  - `Clientes`: por nombre (case-insensitive) + id
-  - `PagosRepostaje`: por fecha descendente + id
-- **IDs autoincrementales en memoria:** método `ultimoId(List<T>)` que recorre y suma 1 (NO `static contId` en la clase — eso era en Gasolinera/Gasolinera1, ya no se usa).
+  - `Clientes` (heredado): por nombre (case-insensitive) + id
+  - `PagosRepostaje` (heredado): por fecha descendente + id
+  - **Nuevas clases dominio:** todas implementan `Comparable` según su clave de negocio
+- **IDs autoincrementales en memoria:** método `ultimoId(List<T>)` que recorre y suma 1 (NO `static contId` en la clase).
 - **Colecciones:** `LinkedList<T>` **siempre** (nunca `ArrayList`).
 - **Atributos:** `private` + getters/setters + constructor completo.
 - **toString()** tabulado para salida consola.
+- **Herencia polimórfica:** `Producto` (abstract) → `ProductoEnvasado` / `ProductoGranel` con `validarCantidad()` y `calcularImporte()` sobrescritos.
 
-### 2.2 Persistencia (patrón Interface + Implementaciones)
+### 2.2 Persistencia (patrón Interface + Implementaciones) — **Fase 1: solo CSV/JSON**
 ```java
-// Interfaz
+// Interfaz (heredada, no tocar)
 public interface InterfazFicheros {
     LinkedList<Clientes> leerClientes();
     LinkedList<PagosRepostaje> leerPagos();
@@ -45,7 +45,9 @@ public interface InterfazFicheros {
 // Migración: MigrarCSVToJson.migrar() — se ejecuta al arranque (Main)
 ```
 
-### 2.3 Gestión de negocio (clases `Gestion*`)
+**Nota:** Fase 1 NO implementa DAOs ni JDBC. Eso es Fase 2.
+
+### 2.3 Gestión de negocio (clases `Gestion*`) — **Solo heredado CSV/JSON**
 - **Métodos estáticos** (`public static void altaCliente(...)`, `listarClientes(...)`, `buscClientes(...)`).
 - **Scanner estático** en la clase: `static Scanner sc = new Scanner(System.in);`.
 - **Validación entrada:** `while(campo == null || campo.isBlank())` + `trim()` + re-prompt.
@@ -53,30 +55,32 @@ public interface InterfazFicheros {
 - **IDs:** `ultimoId(LinkedList<T>)` recorre y devuelve `max + 1`.
 
 ### 2.4 Fechas y números
-- `LocalDate` + `DateTimeFormatter.ofPattern("dd/MM/yyyy")`.
+- `LocalDate` / `LocalDateTime` + `DateTimeFormatter.ofPattern("dd/MM/yyyy")`.
 - Parse con `try-catch (DateTimeParseException)` + re-prompt.
-- `double` para importes/litros + validación 2 decimales:
+- `double` para importes/litros/cantidades + validación 2 decimales:
   ```java
   Math.round(num * 100) / 100.0 == num
   ```
+- Redondeo monetario: `Math.round(importe * 100.0) / 100.0`
 
-### 2.5 Menú y Main
+### 2.5 Menú y Main (heredado)
 - `Menu.mostraInfo()` → pinta opciones + `sc.nextInt()` → devuelve `int`.
 - `Menu.elegirOpcion()` → `while(op != 0) { switch(op) { case 1 -> {...} } op = mostraInfo(); }`.
 - `Main.main()` → `new MigrarCSVToJson().migrar(); Menu.elegirOpcion();`.
 
 ### 2.6 Convenciones de nombre
-- Clases: `PascalCase` (`GestionFicherosJSON`)
-- Atributos/métodos: `camelCase` (`ultimoId`, `clienteAJSON`)
+- Clases: `PascalCase` (`GestionFicherosJSON`, `ProductoEnvasado`)
+- Atributos/métodos: `camelCase` (`ultimoId`, `clienteAJSON`, `validarCantidad`)
 - Constantes: `UPPER_SNAKE` (`SEPARACION`, `FINAL`, `CABECERA`, `CIERRE`)
 - Interface: `Interfaz*` / `*Interfaz`
 
-### 2.7 Qué NO usar
+### 2.7 Qué NO usar (Fase 1)
 - ❌ Streams complejos / `Collectors` (solo `.stream().map().reduce()` simple en JSON)
 - ❌ Lambdas fuera de ese caso
 - ❌ `Optional`, `var`, `record`, `sealed`
 - ❌ Librerías externas (Jackson, Gson, Lombok, etc.)
 - ❌ Anotaciones (`@Override` sí, resto no)
+- ❌ **JDBC, Connection, PreparedStatement, DAOs** (Fase 2)
 
 ---
 
@@ -85,7 +89,7 @@ public interface InterfazFicheros {
 ### 3.1 Consulta ANTES de modificar código existente
 - **NUNCA** edites un fichero `.java` o `.sql` que ya tenga código sin preguntarme antes.
 - **Protocolo:** "Voy a modificar X por razón Y, ¿te parece?" → esperas mi "sí" → editas.
-- Aplica a: `sql/01_esquema.sql`, `src/*.java`, `docs/justificaciones.md`, `docs/context.md`.
+- Aplica a: `sql/01_esquema.sql`, `sql/02_triggers.sql`, `sql/03_datos.sql`, `sql/04_comprobaciones.sql`, `src/*.java`, `docs/justificaciones.md`, `docs/context.md`.
 
 ### 3.2 Git — solo ayuda, nunca ejecución
 - ❌ **NUNCA** ejecutes: `git add`, `git commit`, `git push`, `git reset`, `git checkout`, `git merge`, `git rebase`, `git branch -d`, `git tag`, `git stash push/pop`.
@@ -150,4 +154,53 @@ public interface InterfazFicheros {
 
 ---
 
-**Última actualización:** 01/12/2026 — Commit `96e7fec` (Fase 1: bloque 2 en curso)
+## 5. Estado actual del proyecto (Fase 1 — COMPLETA)
+
+### 5.1 Base de datos (`sql/`)
+- `01_esquema.sql` ✅ — 26 tablas, bloques 1–10 completos
+- `02_triggers.sql` ✅ — Trigger obligatorio `historial_precio` + opcionales documentados
+- `03_datos.sql` ✅ — Datos ejemplo (≥5/tabla, 11 líneas venta, casos §178–193, 17 errores deliberados)
+- `04_comprobaciones.sql` ✅ — Pruebas trigger, verificación §178–192, errores, reglas pendientes
+
+### 5.2 Modelo Java (`src/`) — 26 clases dominio nuevas + heredado intacto
+**Nuevas (Fase 1):**
+`TipoCombustible`, `TipoFuncion`, `Estacion`, `ConfigFacturacion`, `Surtidor`, `Empleado`, `AsignacionFuncion`, `FuncionCajero`, `FuncionExpendedor`, `FuncionResponsableTienda`, `FuncionJefeEstacion`, `Cliente`, `TarjetaFidelizacion`, `Producto` (abstract), `ProductoEnvasado`, `ProductoGranel`, `Proveedor`, `Suministro`, `Campaña`, `InscripcionCampaña`, `Venta`, `LineaVenta`, `PagoTienda`, `Devolucion`, `Incidencia`, `HistorialPrecio`
+
+**Demo:** `DemoValidacionProductos` ✅ compila/ejecuta (polimorfismo validación envasado/granel)
+
+**Heredado (CSV/JSON, no tocar):**
+`Main`, `Clientes`, `PagosRepostaje`, `InterfazFicheros`, `GestionFicherosJSON`, `GestionFicherosCSV`, `GestionClientes`, `GestionPagos`, `Menu`, `MigrarCSVToJson`
+
+### 5.3 Decisiones de diseño resueltas (§6)
+| # | Tema | Decisión |
+|---|------|----------|
+| 6.1 | UNIQUE parcial `asignacion_funcion` | **B** — No añadir (validación solapes en Java/fase 2) |
+| 6.2 | `nivel_autorizacion` tipo | **B** — `VARCHAR(20)` 'basico'/'avanzado'/'total' + CHECK |
+| 6.3 | CHECK `supervisor_id <> id` | **A** — Sí en BD (auto-supervisión directa) |
+| 6.4 | `texto_pie` nullable | **A** — NULL |
+| 6.5 | Referencia ticket formato | **A** — `serie + '-' + número` VARCHAR(31) |
+| 6.6 | Modelo Java `Producto` | **A** — Herencia abstracta + polimorfismo |
+| 6.7 | Migración paquete Java | **B** — Mantener default package |
+
+---
+
+## 6. Próximos pasos (Fase 2 / Documentación pendiente)
+
+### 6.1 Documentación pendiente (entregables)
+- [ ] `README.md` técnico (requisitos, conexión JDBC sin credenciales, orden ejecución, demo Java)
+- [ ] `AUDITORIA_IA.odt` (3 intervenciones: 1 diseño, 1 comprobación, 1 libre)
+- [ ] Diccionario de datos + lista reglas (garantizada/pendiente) — documento separado
+
+### 6.2 Verificación técnica
+- [ ] Probar `01_esquema.sql` + `02_triggers.sql` + `03_datos.sql` en MySQL real
+- [ ] Regenerar graphify: `graphify update .` (tras nuevos `.java` en `src/`)
+
+### 6.3 Fase 2 (próxima fase)
+- DAOs / Repositorios JDBC para cada entidad
+- Transacciones (alta estación+ficha, alta proveedor+producto+suministro)
+- Controles reglas pendientes: solapes periodos, coherencia tipo_funcion, ciclos supervisión, devolución acumulada, último surtidor/acuerdo
+- Integración menú principal con persistencia MySQL
+
+---
+
+**Última actualización:** 01/12/2026 — Fase 1 completa (BD + dominio Java + demo)
