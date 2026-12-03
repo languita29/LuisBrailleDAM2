@@ -37,7 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.creacioncontador.ui.theme.UT2_PY_Clase_MTheme
 import org.w3c.dom.Text
-
+//Vida de la app
+//Girar la pantalla = onPause -> onStop -> onDestroy -> onCreate -> onStart -> onResume
+//Inicio y volver = onPause -> onStop -> onRestart -> onStart -> onResume
+// Recientes otra app y volver = onPause -> onStop -> onRestart ->onStart ->onResume
+//apagar y encender   =   onPause -> onStop -> onRestart ->onStart ->onResume
+//El que se destruye es al girare la panatalla por el onDestroy y con la variable remember se vuelve el valor al por defecto
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         Log .d("Ciclo-Lucia","onCreate")
