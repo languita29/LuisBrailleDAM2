@@ -2,42 +2,73 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package ejerciciopintar;
+package tutorialpintura;
 
 import java.awt.Color;
 import java.awt.Graphics;
 import javax.swing.JPanel;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseMotionListener;
+import java.awt.event.MouseMotionAdapter;
 
 /**
  *
- * @author Alumno Mañana
+ * @author Alumno mañana
  */
-public class Pintura extends javax.swing.JFrame {
+public class Lienzo extends javax.swing.JFrame {
+    
     private int squareX = 50;
     private int squareY = 50;
     private int squareW = 20;
     private int squareH = 20;
-
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Pintura.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Lienzo.class.getName());
 
     /**
-     * Creates new form Pintura
+     * Creates new form Lienzo
      */
-    public Pintura() {
+    public Lienzo() {
         initComponents();
-        JPanel pintar=new JPanel(){
+        JPanel panel = new JPanel(){
             @Override
             protected void paintComponent(Graphics g) {
-                super.paintComponent(g);       
-                 g.setColor(Color.RED);
-                 g.fillRect(squareX,squareY,squareW,squareH);
-                 g.setColor(Color.BLACK);
-                 g.drawRect(squareX,squareY,squareW,squareH);
+                super.paintComponent(g);
+
+                g.setColor(Color.RED);
+                g.fillRect(squareX, squareY, squareW, squareH);
+
+                g.setColor(Color.BLACK);
+                g.drawRect(squareX, squareY, squareW, squareH);
             }
+
         };
-        this.setContentPane(pintar);
         
+        panel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                moveSquare(e.getX(), e.getY(), panel);
+            }
+        });
+        
+        panel.addMouseMotionListener(new MouseAdapter() {
+            public void mouseDragged(MouseEvent e) {
+                moveSquare(e.getX(),e.getY(), panel);
+            }
+        });
+        
+        this.setContentPane(panel);
+    }
+    
+    private void moveSquare(int x, int y, JPanel panel) {
+                int OFFSET = 1;
+                if ((squareX!=x) || (squareY!=y)) {
+                    panel.repaint(squareX,squareY,squareW+OFFSET,squareH+OFFSET);
+                    squareX=x;
+                    squareY=y;
+                    panel.repaint(squareX,squareY,squareW+OFFSET,squareH+OFFSET);
+                } 
     }
 
     /**
@@ -89,9 +120,8 @@ public class Pintura extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new Pintura().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new Lienzo().setVisible(true));
     }
-    
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     // End of variables declaration//GEN-END:variables
