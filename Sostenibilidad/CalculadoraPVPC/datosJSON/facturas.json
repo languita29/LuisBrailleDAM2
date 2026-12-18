@@ -1,0 +1,11 @@
+{
+ [
+  {"id":0,"fecha":"2026-01-01","kwhTotal":349,00,"total":111,00,"conceptos":[{"nombre":"Energía","importe":69,00},{"nombre":"Potencia","importe":16,00},{"nombre":"Impuesto Eléctrico","importe":4,00},{"nombre":"Alquiler Contador","importe":0,00},{"nombre":"IVA","importe":19,00}]},
+  {"id":0,"fecha":"2026-01-01","kwhTotal":349,00,"total":111,00,"conceptos":[{"nombre":"Energía","importe":69,00},{"nombre":"Potencia","importe":16,00},{"nombre":"Impuesto Eléctrico","importe":4,00},{"nombre":"Alquiler Contador","importe":0,00},{"nombre":"IVA","importe":19,00}]},
+  {"id":0,"fecha":"2026-01-01","kwhTotal":349,00,"total":111,00,"conceptos":[{"nombre":"Energía","importe":69,00},{"nombre":"Potencia","importe":16,00},{"nombre":"Impuesto Eléctrico","importe":4,00},{"nombre":"Alquiler Contador","importe":0,00},{"nombre":"IVA","importe":19,00}]},
+  {"id":0,"fecha":"2026-01-01","kwhTotal":349,00,"total":100,00,"conceptos":[{"nombre":"Energía","importe":62,00},{"nombre":"Potencia","importe":15,00},{"nombre":"Impuesto Eléctrico","importe":4,00},{"nombre":"Alquiler Contador","importe":0,00},{"nombre":"IVA","importe":17,00}]},
+  {"id":0,"fecha":"2026-01-01","kwhTotal":349,00,"total":111,00,"conceptos":[{"nombre":"Energía","importe":69,00},{"nombre":"Potencia","importe":16,00},{"nombre":"Impuesto Eléctrico","importe":4,00},{"nombre":"Alquiler Contador","importe":0,00},{"nombre":"IVA","importe":19,00}]},
+  {"id":1,"fecha":"2026-01-01","kwhTotal":349,95,"total":111,03,"conceptos":[{"nombre":"Energía","importe":69,99},{"nombre":"Potencia","importe":16,55},{"nombre":"Impuesto Eléctrico","importe":4,42},{"nombre":"Alquiler Contador","importe":0,80},{"nombre":"IVA","importe":19,27}]}
+
+ ]
+}
